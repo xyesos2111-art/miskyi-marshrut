@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f0f3ef">
+  <title>Міський маршрут · Симулятор</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <section id="payment-screen" aria-labelledby="payment-title">
+      <header class="masthead">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Міський маршрут</span>
+        <span class="demo-label">Симулятор</span>
+      </header>
+
+      <form id="payment-form" class="payment-card">
+        <h1 id="payment-title" tabindex="-1">Оплата проїзду</h1>
+        <p class="intro">Оберіть транспорт і створіть демо-квиток.</p>
+
+        <fieldset class="transport-picker">
+          <legend>Вид транспорту</legend>
+          <div class="transport-options">
+            <label><input type="radio" name="transport" value="bus" checked><span>Автобус</span></label>
+            <label><input type="radio" name="transport" value="trolley"><span>Тролейбус</span></label>
+          </div>
+        </fieldset>
+
+        <label class="field-label" for="vehicle">Номер транспорту</label>
+        <input id="vehicle" name="vehicle" type="text" inputmode="numeric" autocomplete="off"
+          placeholder="Наприклад, 229" required maxlength="6" pattern="[0-9]{1,6}"
+          aria-describedby="vehicle-error">
+        <p id="vehicle-error" class="field-error" role="alert" hidden>Введіть номер транспорту, від 1 до 6 цифр.</p>
+
+        <div class="quantity-row">
+          <div><strong id="quantity-label">Кількість квитків</strong><small>12 ₴ за квиток</small></div>
+          <div class="stepper" role="group" aria-labelledby="quantity-label">
+            <button id="decrease" type="button" aria-label="Зменшити кількість" disabled>−</button>
+            <output id="quantity" aria-labelledby="quantity-label">1</output>
+            <button id="increase" type="button" aria-label="Збільшити кількість">+</button>
+          </div>
+        </div>
+
+        <div class="total-row"><span>Умовна сума</span><output id="total">12,00 ₴</output></div>
+        <button class="primary" type="submit">Симулювати оплату</button>
+        <p class="payment-note">Гроші не списуються. Дані картки не потрібні.</p>
+      </form>
+
+      <button id="last-ticket" class="secondary" type="button" hidden>Останній демо-квиток</button>
+      <details class="references">
+        <summary>Довідкові посилання</summary>
+        <p><a href="https://monobank.ua/" rel="noopener noreferrer" target="_blank">monobank.ua</a>
+          <a href="https://eat.if.ua/" rel="noopener noreferrer" target="_blank">eat.if.ua</a></p>
+      </details>
+    </section>
+
+    <section id="ticket-screen" aria-labelledby="ticket-title" hidden>
+      <a class="ticket-info" href="#details" aria-label="Деталі квитка"><span aria-hidden="true">i</span></a>
+      <article class="ticket">
+        <div class="seal">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 48" width="100%" style="max-width: 62px; height: auto" role="img" aria-label="Електроавтотранс">
+            <rect x="10" y="4" width="17" height="42" rx="7" transform="rotate(26 18.5 25)" fill="#ed1c24"/>
+            <rect x="28" y="13" width="13" height="33" rx="5.5" transform="rotate(26 34.5 29.5)" fill="#233431"/>
+            <text x="48" y="10" fill="#25332f" font-family="Arial, sans-serif" font-size="5.4" font-weight="700" textLength="109" lengthAdjust="spacingAndGlyphs">КОМУНАЛЬНЕ ПІДПРИЄМСТВО</text>
+            <path d="M82 18H59q-10 0-10 9v6q0 9 10 9h23M49 30h33 M91 42V26q0-8 8-8h15q8 0 8 8v16M91 31h31 M130 18h28m-14 0v24" fill="none" stroke="#25332f" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="ticket-top">
+          <div class="ticker">
+            <div class="ticker-track">
+              <span>Життя – цікаве, і мотивація це сильна: філософія, психологія. Найголовніше – залишайтеся людьми і кричить, що ви живі. Я живий!<span class="ticker-diamond" aria-hidden="true">◆</span></span>
+              <span aria-hidden="true">Життя – цікаве, і мотивація це сильна: філософія, психологія. Найголовніше – залишайтеся людьми і кричить, що ви живі. Я живий!<span class="ticker-diamond">◆</span></span>
+            </div>
+          </div>
+          <h1 class="ticket-brand" id="ticket-title" tabindex="-1">КП "ЕЛЕКТРОАВТОТРАНС"</h1>
+          <p class="ticket-date" id="ticket-date"></p>
+          <p class="ticket-quantity" id="ticket-quantity"></p>
+          <div class="timer" id="timer" role="timer" aria-live="off">
+            <span class="timer-dot" aria-hidden="true"></span>
+            <span id="timer-label">Відлік часу</span>
+            <span class="timer-separator" aria-hidden="true">–</span>
+            <span id="countdown">45:00</span>
+          </div>
+          <p id="expired" class="expired" role="status" hidden>Симуляцію завершено.</p>
+          <p class="vehicle-line"><span id="ticket-type"></span> <strong id="ticket-vehicle"></strong></p>
+        </div>
+        <div class="perforation" aria-hidden="true"></div>
+        <div class="ticket-bottom">
+          <img id="ticket-photo" class="ticket-photo" src="./assets/ticket-photo.jpg" alt="Зображення для демо-квитка" decoding="async" hidden>
+          <p class="ticket-reference"><span class="ticket-demo-tag">ДЕМО</span> Номер: <strong id="ticket-reference"></strong></p>
+        </div>
+      </article>
+      <p class="ticket-history">Ви зможете повторно відкрити цю сторінку через історію браузера</p>
+    </section>
+
+    <section id="details-screen" aria-labelledby="details-title" hidden>
+      <a class="details-back" href="#ticket"><span aria-hidden="true">←</span> До квитка</a>
+      <header class="details-heading">
+        <h1 id="details-title" tabindex="-1">Деталі квитка</h1>
+        <span class="demo-label">ДЕМО</span>
+      </header>
+
+      <div class="details-card">
+        <dl class="details-provider">
+          <dt>Ваш перевізник</dt>
+          <dd>КП «Електроавтотранс»</dd>
+        </dl>
+
+        <dl class="details-fare">
+          <div><dt>Квиток</dt><dd id="details-kind"></dd></div>
+          <div><dt>Вартість</dt><dd id="details-price"></dd></div>
+        </dl>
+
+        <dl class="details-list">
+          <div><dt>Код ЄДРПОУ</dt><dd>—</dd></div>
+          <div><dt>Основний контакт</dt><dd>—</dd></div>
+          <div><dt>Адреса</dt><dd>—</dd></div>
+        </dl>
+
+        <dl class="details-list">
+          <div><dt>Страховик</dt><dd>—</dd></div>
+          <div><dt>Номер договору</dt><dd>—</dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
